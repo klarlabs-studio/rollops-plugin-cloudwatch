@@ -25,19 +25,19 @@ The plugin runs `aws cloudwatch get-metric-statistics` over a lookback window
 It drives AWS through the `aws` CLI using ambient credentials (env, profile, or
 IAM role) — no AWS SDK or request signing is compiled in.
 
-Wire those values into a CEL condition in the analysis block:
+Register the installed binary and its SHA-256 for the catalog environment and
+target with [v1 metric plugin verification](https://github.com/klarlabs-studio/rollops/blob/main/docs/api-v1.md#metric-plugin-verification).
+Use the registered alias on the environment's target binding:
 
 ```yaml
-analysis:
-  provider: cloudwatch
-  plugin: ~/.rollops/plugins/cloudwatch
-  sha256: <pin>
+metricPlugin:
+  provider: cloudwatch-prod
   metrics:
     - name: errors5xx
       query: '{"namespace":"AWS/ApplicationELB","metricName":"HTTPCode_Target_5XX_Count","stat":"Sum","dimensions":{"LoadBalancer":"app/web/abc"}}'
   condition: "errors5xx < 5"
   count: 3
-  interval: 60s
+  interval: 5s
 ```
 
 ## Configuration

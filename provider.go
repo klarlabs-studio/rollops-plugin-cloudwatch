@@ -127,15 +127,15 @@ func latestDatapoint(out, stat string) (float64, error) {
 	points := make([]datapoint, 0, len(resp.Datapoints))
 	for _, dp := range resp.Datapoints {
 		ts, _ := dp["Timestamp"].(string)
-		t, _ := time.Parse(time.RFC3339, ts)
+		t, err := time.Parse(time.RFC3339, ts)
 		v, ok := dp[stat].(float64)
-		if !ok {
+		if err != nil || !ok {
 			continue
 		}
 		points = append(points, datapoint{Timestamp: t, Value: v})
 	}
 	if len(points) == 0 {
-		return 0, fmt.Errorf("cloudwatch: no datapoint carried the %q statistic", stat)
+		return 0, fmt.Errorf("cloudwatch: no complete datapoint carried the %q statistic", stat)
 	}
 	sort.Slice(points, func(i, j int) bool { return points[i].Timestamp.Before(points[j].Timestamp) })
 	return points[len(points)-1].Value, nil

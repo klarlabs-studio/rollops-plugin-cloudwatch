@@ -82,3 +82,24 @@ func TestQuery_RequiresRunner(t *testing.T) {
 		t.Fatal("missing runner must error")
 	}
 }
+
+func TestLatestDatapoint_RequiresTimestampAndStatistic(t *testing.T) {
+	tests := []struct {
+		name       string
+		datapoints string
+		wantError  bool
+	}{
+		{name: "missing timestamp", datapoints: `[{"Average":0}]`, wantError: true},
+		{name: "malformed timestamp", datapoints: `[{"Timestamp":"unknown","Average":0}]`, wantError: true},
+		{name: "missing statistic", datapoints: `[{"Timestamp":"2026-06-13T11:59:00Z","Average":null}]`, wantError: true},
+		{name: "measured zero", datapoints: `[{"Timestamp":"2026-06-13T11:59:00Z","Average":0}]`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			value, err := latestDatapoint(`{"Datapoints":`+tt.datapoints+`}`, "Average")
+			if (err != nil) != tt.wantError || value != 0 {
+				t.Fatalf("latestDatapoint() = %v, %v; want zero with error = %v", value, err, tt.wantError)
+			}
+		})
+	}
+}

@@ -1,6 +1,6 @@
 // Command rollops-plugin-cloudwatch is a Rollops metric-provider plugin backed
-// by AWS CloudWatch. Build it, pin its sha256, and point a rollout's
-// analysis.plugin at the binary.
+// by AWS CloudWatch. Register the binary and its SHA-256 for a reviewed
+// metric check on a Rollops environment target binding.
 package main
 
 import (
